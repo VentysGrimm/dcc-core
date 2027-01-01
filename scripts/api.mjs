@@ -152,6 +152,8 @@ async function createActorRecord({ kind = "npc", name, img = null, folder = null
   if (!actorName) throw new Error("Actor name is required.");
   if (!["crawler", "npc"].includes(kind)) throw new Error("Actor kind must be crawler or npc.");
   const type = kind === "crawler" ? "pc" : "mob";
+  const availableTypes = game.system?.documentTypes?.Actor ?? [];
+  if (availableTypes.length && !availableTypes.includes(type)) throw new Error("The active DCC system does not expose the required Actor type: " + type + ".");
   const safeData = clone(data ?? {});
   const safeFlags = clone(flags ?? {});
   const actorData = {
