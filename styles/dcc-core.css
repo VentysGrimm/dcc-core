@@ -1,0 +1,3 @@
+.dcc-core-diagnostic { border-left: 3px solid var(--color-border-highlight); padding: .5rem .75rem; margin: .35rem 0; }
+.dcc-core-diagnostic[data-level="error"] { border-left-color: var(--color-level-error); }
+.dcc-core-diagnostic[data-level="warn"] { border-left-color: var(--color-level-warning); }
