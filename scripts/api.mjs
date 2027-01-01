@@ -1,5 +1,5 @@
 const MODULE_ID = "dcc-core";
-const API_VERSION = "1;
+const API_VERSION = 1;
 const listeners = new Map();
 const modules = new Map();
 const capabilities = new Map();
