@@ -1,3 +1,5 @@
 .dcc-core-diagnostic { border-left: 3px solid var(--color-border-highlight); padding: .5rem .75rem; margin: .35rem 0; }
 .dcc-core-diagnostic[data-level="error"] { border-left-color: var(--color-level-error); }
 .dcc-core-diagnostic[data-level="warn"] { border-left-color: var(--color-level-warning); }
+
+.dcc-core-creator-form{display:grid;gap:.8rem;padding:.75rem}.dcc-core-creator-form label{display:grid;gap:.25rem;font-weight:600}.dcc-core-creator-form input,.dcc-core-creator-form select,.dcc-core-creator-form textarea{width:100%;font-weight:400}.dcc-core-creator-form .hint{opacity:.75;font-size:.9em}.dcc-core-creator-form footer{display:flex;justify-content:flex-end}
