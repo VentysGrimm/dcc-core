@@ -2,11 +2,22 @@
   "id": "dcc-core",
   "title": "DCC Core",
   "description": "Shared infrastructure and public integration API for the VentysGrimm Dungeon Crawler Carl Foundry module suite.",
-  "version": "0.1.0",
-  "compatibility": { "minimum": "14", "verified": "14" },
-  "authors": [{ "name": "VentysGrimm" }],
-  "esmodules": ["scripts/main.mjs"],
-  "styles": ["styles/dcc-core.css"],
+  "version": "0.2.0",
+  "compatibility": {
+    "minimum": "14",
+    "verified": "14"
+  },
+  "authors": [
+    {
+      "name": "VentysGrimm"
+    }
+  ],
+  "esmodules": [
+    "scripts/main.mjs"
+  ],
+  "styles": [
+    "styles/dcc-core.css"
+  ],
   "flags": {},
   "url": "https://github.com/VentysGrimm/dcc-core"
 }
