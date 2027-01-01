@@ -145,6 +145,45 @@ function discoverInstalledModules() {
   return found;
 }
 
+
+async function createActorRecord({ kind = "npc", name, img = null, folder = null, notes = "", data = {}, ownership = {}, prototypeToken = {}, flags = {} } = {}) {
+  requireGM("create an Actor");
+  const actorName = String(name ?? "").trim();
+  if (!actorName) throw new Error("Actor name is required.");
+  if (!["crawler", "npc"].includes(kind)) throw new Error("Actor kind must be crawler or npc.");
+  const type = kind === "crawler" ? "pc" : "mob";
+  const safeData = clone(data ?? {});
+  const safeFlags = clone(flags ?? {});
+  const actorData = {
+    name: actorName,
+    type,
+    img: img || undefined,
+    folder: folder || null,
+    system: safeData,
+    ownership: clone(ownership ?? {}),
+    prototypeToken: { name: actorName, actorLink: true, ...clone(prototypeToken ?? {}) },
+    flags: safeFlags
+  };
+  const actor = await Actor.create(actorData);
+  if (!actor) throw new Error("Foundry did not create the Actor.");
+  publish("core.actor.created", { actorId: actor.id, actorName: actor.name, actorType: actor.type, kind, createdBy: game.user.id }, { source: MODULE_ID });
+  Hooks.callAll("dccCore:actorCreated", actor, { kind });
+  return actor;
+}
+
+async function createCrawler(options = {}) {
+  return createActorRecord({ ...options, kind: "crawler" });
+}
+
+async function createNPC(options = {}) {
+  return createActorRecord({ ...options, kind: "npc" });
+}
+
+function listActorTypes() {
+  const types = game.system?.documentTypes?.Actor ?? [];
+  return [...types];
+}
+
 export function createCoreAPI() {
   return Object.freeze({
     id: MODULE_ID,
@@ -158,6 +197,7 @@ export function createCoreAPI() {
     compatibility: Object.freeze({ check: checkCompatibility }),
     permissions: Object.freeze({ isGM: canGM, canOwn, canObserve, requireGM, visibleActorData }),
     diagnostics: Object.freeze({ get: getDiagnostics, clear: clearDiagnostics, report }),
-    environment: Object.freeze({ discover: discoverInstalledModules })
+    environment: Object.freeze({ discover: discoverInstalledModules }),
+    actors: Object.freeze({ createCrawler, createNPC, listTypes: listActorTypes })
   });
 }
