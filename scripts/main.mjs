@@ -40,7 +40,7 @@ Hooks.once("ready", () => {
     title: "DCC Core",
     version: api.version,
     apiVersion: api.apiVersion,
-    capabilities: ["core.events", "core.registry", "core.permissions", "core.diagnostics"]
+    capabilities: ["core.events", "core.registry", "core.permissions", "core.diagnostics", "core.actor-creation"]
   });
   api.registry.setStatus(MODULE_ID, "active");
   const installed = api.environment.discover();
