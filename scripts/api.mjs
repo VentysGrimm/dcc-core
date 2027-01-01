@@ -63,6 +63,9 @@ function registerModule(id, descriptor = {}) {
     registeredAt: current?.registeredAt ?? now(),
     updatedAt: now()
   };
+  // Remove stale capability ownership before replacing a module descriptor.
+  for (const owners of capabilities.values()) owners.delete(id);
+  for (const [key, owners] of capabilities) if (!owners.size) capabilities.delete(key);
   modules.set(id, record);
   for (const capability of record.capabilities) {
     if (!capabilities.has(capability)) capabilities.set(capability, new Set());
