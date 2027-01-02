@@ -19,6 +19,10 @@ class CoreActorCreator extends foundry.applications.api.ApplicationV2 {
     });
     return root;
   }
+
+  _replaceHTML(result, content) {
+    content.replaceChildren(result);
+  }
 }
 
 
@@ -99,6 +103,10 @@ class CoreDashboard extends foundry.applications.api.ApplicationV2 {
     if (!diagnostics.childElementCount) diagnostics.textContent = "No diagnostics recorded.";
     root.append(diagnostics);
     return root;
+  }
+
+  _replaceHTML(result, content) {
+    content.replaceChildren(result);
   }
 }
 
