@@ -1,0 +1,13 @@
+{
+  "name": "dcc-core",
+  "version": "0.2.1",
+  "private": true,
+  "type": "module",
+  "description": "Shared infrastructure for the Dungeon Crawler Carl Foundry VTT module suite.",
+  "scripts": {
+    "check": "node --check scripts/main.mjs && node --check scripts/api.mjs && node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
