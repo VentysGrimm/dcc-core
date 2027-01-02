@@ -32,8 +32,8 @@ function publish(topic, payload = {}, metadata = {}) {
   if (!Number.isInteger(event.version) || event.version < 1) throw new Error("Event version must be a positive integer.");
   Hooks.callAll("dccCore:event", event);
   const handlers = [...(listeners.get(topic) ?? [])];
-  for (const handler of handlers) {
-    try { handler(clone(event)); }
+  for (const entry of handlers) {
+    try { entry.handler(clone(event)); }
     catch (error) { report("error", "event-handler-failed", "A handler failed for " + topic, { error: error.message }); }
   }
   return event;
