@@ -32,8 +32,8 @@ function publish(topic, payload = {}, metadata = {}) {
   if (!Number.isInteger(event.version) || event.version < 1) throw new Error("Event version must be a positive integer.");
   Hooks.callAll("dccCore:event", event);
   const handlers = [...(listeners.get(topic) ?? [])];
-  for (const handler of handlers) {
-    try { handler(clone(event)); }
+  for (const entry of handlers) {
+    try { entry.handler(clone(event)); }
     catch (error) { report("error", "event-handler-failed", "A handler failed for " + topic, { error: error.message }); }
   }
   return event;
@@ -59,7 +59,7 @@ function registerModule(id, descriptor = {}) {
     version: String(descriptor.version ?? "0.0.0"),
     apiVersion: Number(descriptor.apiVersion ?? 1),
     status: "registered",
-    capabilities: [...new Set(descriptor.capabilities ?? [])].filter(validName),
+    capabilities: [...new Set(Array.isArray(descriptor.capabilities) ? descriptor.capabilities : [])].filter(validName),
     registeredAt: current?.registeredAt ?? now(),
     updatedAt: now()
   };
@@ -101,6 +101,13 @@ function hasCapability(capability) { return (capabilities.get(capability)?.size 
 function capabilityProviders(capability) { return [...(capabilities.get(capability) ?? [])]; }
 
 function checkCompatibility({ moduleId, requiredApi = 1, minimumFoundry = 14, maximumFoundry = 14 } = {}) {
+  for (const [label, value] of Object.entries({ requiredApi, minimumFoundry, maximumFoundry })) {
+    if (!Number.isFinite(Number(value)) || Number(value) < 0) throw new TypeError(`${label} must be a non-negative number.`);
+  }
+  requiredApi = Number(requiredApi);
+  minimumFoundry = Number(minimumFoundry);
+  maximumFoundry = Number(maximumFoundry);
+  if (maximumFoundry < minimumFoundry) throw new RangeError("maximumFoundry cannot be lower than minimumFoundry.");
   const generation = Number(game.release?.generation ?? 0);
   const result = {
     compatible: generation >= minimumFoundry && generation <= maximumFoundry && requiredApi <= Number(API_VERSION),
@@ -189,7 +196,7 @@ function listActorTypes() {
 export function createCoreAPI() {
   return Object.freeze({
     id: MODULE_ID,
-    version: "0.1.0",
+    version: "0.2.1",
     apiVersion: Number(API_VERSION),
     events: Object.freeze({ publish, subscribe }),
     registry: Object.freeze({
