@@ -2,7 +2,7 @@
   "id": "dcc-core",
   "title": "DCC Core",
   "description": "Shared infrastructure, public APIs, module registration, event communication, compatibility checks, diagnostics, permissions, and actor creation services for the VentysGrimm Dungeon Crawler Carl Foundry module suite.",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "url": "https://github.com/VentysGrimm/dcc-core",
   "manifest": "https://raw.githubusercontent.com/VentysGrimm/dcc-core/main/module.json",
   "download": "https://github.com/VentysGrimm/dcc-core/releases/latest/download/module.zip",
