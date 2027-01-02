@@ -21,10 +21,92 @@ class CoreActorCreator extends foundry.applications.api.ApplicationV2 {
   }
 }
 
+
+class CoreDashboard extends foundry.applications.api.ApplicationV2 {
+  static DEFAULT_OPTIONS = {
+    id: "dcc-core-dashboard",
+    tag: "section",
+    window: { title: "DCC CORE // SYSTEM STATUS", resizable: true },
+    position: { width: 680, height: 620 },
+    classes: ["dcc-core-dashboard"]
+  };
+
+  async _renderHTML() {
+    const root = document.createElement("div");
+    root.className = "dcc-core-dashboard-content";
+    const toolbar = document.createElement("div");
+    toolbar.className = "dcc-core-dashboard-toolbar";
+    const refresh = document.createElement("button");
+    refresh.type = "button";
+    refresh.textContent = "Refresh status";
+    refresh.addEventListener("click", () => this.render());
+    const clear = document.createElement("button");
+    clear.type = "button";
+    clear.textContent = "Clear diagnostics";
+    clear.disabled = !game.user.isGM;
+    clear.addEventListener("click", () => {
+      try { game.dccCore.diagnostics.clear(); this.render(); }
+      catch (error) { ui.notifications.error(error.message); }
+    });
+    toolbar.append(refresh, clear);
+    root.append(toolbar);
+
+    const modulesHeading = document.createElement("h3");
+    modulesHeading.textContent = "Registered modules";
+    root.append(modulesHeading);
+    const modules = document.createElement("div");
+    modules.className = "dcc-core-module-list";
+    for (const item of game.dccCore.registry.list()) {
+      const row = document.createElement("article");
+      row.className = "dcc-core-module-row";
+      const name = document.createElement("strong");
+      name.textContent = item.title;
+      const meta = document.createElement("span");
+      meta.textContent = item.id + " · v" + item.version + " · API " + item.apiVersion;
+      const status = document.createElement("b");
+      status.textContent = item.status;
+      status.dataset.status = item.status;
+      row.append(name, meta, status);
+      if (item.capabilities.length) {
+        const capabilities = document.createElement("small");
+        capabilities.textContent = "Capabilities: " + item.capabilities.join(", ");
+        row.append(capabilities);
+      }
+      modules.append(row);
+    }
+    if (!modules.childElementCount) modules.textContent = "No feature modules have registered with DCC Core yet.";
+    root.append(modules);
+
+    const diagnosticsHeading = document.createElement("h3");
+    diagnosticsHeading.textContent = "Diagnostics";
+    root.append(diagnosticsHeading);
+    const diagnostics = document.createElement("div");
+    diagnostics.className = "dcc-core-diagnostic-list";
+    const entries = game.dccCore.diagnostics.get().slice(-100).reverse();
+    for (const item of entries) {
+      const row = document.createElement("article");
+      row.className = "dcc-core-diagnostic";
+      row.dataset.level = item.level;
+      const heading = document.createElement("strong");
+      heading.textContent = item.level.toUpperCase() + " · " + item.code;
+      const message = document.createElement("p");
+      message.textContent = item.message;
+      const time = document.createElement("small");
+      time.textContent = new Date(item.at).toLocaleString();
+      row.append(heading, message, time);
+      diagnostics.append(row);
+    }
+    if (!diagnostics.childElementCount) diagnostics.textContent = "No diagnostics recorded.";
+    root.append(diagnostics);
+    return root;
+  }
+}
+
 Hooks.once("init", () => {
   const api = createCoreAPI();
   game.dccCore = api;
   game.modules.get(MODULE_ID).api = api;
+  game.settings.registerMenu(MODULE_ID, "dashboard", { name: "Core Dashboard", label: "Open Core Dashboard", hint: "Inspect registered DCC modules, capabilities and diagnostics.", icon: "fas fa-network-wired", type: CoreDashboard, restricted: true });
   game.settings.registerMenu(MODULE_ID, "actorCreator", { name: "Crawler / NPC Creator", label: "Open Actor Creator", hint: "Create a player crawler or NPC / Mob Actor.", icon: "fas fa-user-plus", type: CoreActorCreator, restricted: true });
   console.info("DCC Core | API initialized (v" + api.version + ").");
   Hooks.callAll("dccCore:initialized", api);
