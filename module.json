@@ -1,11 +1,27 @@
 {
   "id": "dcc-core",
   "title": "DCC Core",
-  "description": "Shared infrastructure and public integration API for the VentysGrimm Dungeon Crawler Carl Foundry module suite.",
+  "description": "Shared infrastructure, public APIs, module registration, event communication, compatibility checks, diagnostics, permissions, and actor creation services for the VentysGrimm Dungeon Crawler Carl Foundry module suite.",
   "version": "0.2.0",
+  "url": "https://github.com/VentysGrimm/dcc-core",
+  "manifest": "https://raw.githubusercontent.com/VentysGrimm/dcc-core/main/module.json",
+  "download": "https://github.com/VentysGrimm/dcc-core/releases/latest/download/module.zip",
   "compatibility": {
     "minimum": "14",
-    "verified": "14"
+    "verified": "14",
+    "maximum": "14"
+  },
+  "relationships": {
+    "systems": [
+      {
+        "id": "dungeon-crawler-carl",
+        "type": "system",
+        "compatibility": {
+          "minimum": "2.0.0",
+          "verified": "2.0.0"
+        }
+      }
+    ]
   },
   "authors": [
     {
@@ -17,7 +33,5 @@
   ],
   "styles": [
     "styles/dcc-core.css"
-  ],
-  "flags": {},
-  "url": "https://github.com/VentysGrimm/dcc-core"
+  ]
 }
